@@ -1,0 +1,46 @@
+{
+  "project_shape": "frontend",
+  "modules": [
+    {
+      "id": "dsp",
+      "path": "web/dsp",
+      "responsibility": "音频输入标准化、脉冲、卷积、混合、电平及 PCM 输出"
+    },
+    {
+      "id": "screen",
+      "path": "web/ui",
+      "responsibility": "采集设置、消息工作线程、波形、试听和下载"
+    },
+    {
+      "id": "entry",
+      "path": "web/main.js",
+      "responsibility": "成片版本与工作台交互组织"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "apply",
+      "name": "裁剪脉冲并混响",
+      "entry": "裁剪脉冲并混响",
+      "success": "混合样本与参考卷积一致",
+      "failure": "空裁剪返回错误",
+      "module_ids": [
+        "dsp",
+        "screen",
+        "entry"
+      ]
+    },
+    {
+      "id": "print",
+      "name": "检查并保存成片",
+      "entry": "检查并保存成片",
+      "success": "双声道帧数与 RIFF 数据长度对应",
+      "failure": "过载样本能从电平读数发现",
+      "module_ids": [
+        "dsp",
+        "screen",
+        "entry"
+      ]
+    }
+  ]
+}

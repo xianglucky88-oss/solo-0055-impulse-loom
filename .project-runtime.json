@@ -1,0 +1,11 @@
+{
+  "language": "JavaScript (Node.js 20+ 与浏览器)",
+  "project_shape": "frontend",
+  "source_extensions": [
+    ".js",
+    ".mjs"
+  ],
+  "build_command": "node --check server.mjs && find web -name \"*.js\" -exec node --check {} \\;",
+  "run_command": "npm start",
+  "testing": "deferred"
+}
