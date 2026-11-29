@@ -12,3 +12,12 @@ export function chamber() {
         return samples;
     }));
 }
+
+// The 5.1 deliverable folds both channels of the built-in chamber into one
+// mono room response so every main speaker shares the same impulse.
+export function monoChamber() {
+    const [left, right] = chamber().channels;
+    const samples = new Float32Array(left.length);
+    for (let i = 0; i < left.length; i++) samples[i] = (left[i] + right[i]) / 2;
+    return clip([samples]);
+}

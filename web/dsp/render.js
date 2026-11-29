@@ -1,16 +1,3 @@
-import {clip} from './clip.js';
-import {prepareImpulse} from './prepare.js';
-import {pairs} from './routing.js';
-import {convolve} from './convolve.js';
-import {wetDry} from './wet-dry.js';
-import {applyGain} from './gain.js';
-import {measure} from './measure.js';
-
-export function render(source, impulse, settings) {
-    if (source.sampleRate !== impulse.sampleRate) throw new Error('Sample rates must match.');
-    const kernel = prepareImpulse(impulse, settings);
-    const delay = Math.round(settings.delay*source.sampleRate/1000);
-    const mix = pairs(source,kernel).map(([dry,ir]) => wetDry(dry,convolve(dry,ir),settings.blend/100,delay));
-    const result = applyGain(clip(mix,source.sampleRate),settings.gain);
-    return {result,kernel,metrics:measure(result)};
-}
+// Compatibility entry point: the 5.1 bass-managed renderer. The second
+// argument is the mono room response; settings are unchanged in meaning.
+export {renderSurround as render} from './surround.js';

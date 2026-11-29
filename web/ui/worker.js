@@ -1,9 +1,14 @@
-import {render} from '../dsp/render.js';
+import {renderSurround} from '../dsp/surround.js';
+
 self.onmessage = event => {
-    const {version, source, impulse, settings} = event.data;
+    const {version, source, room, settings} = event.data;
     try {
-        const output=render(source,impulse,settings);
-        const buffers=[...output.result.channels,...output.kernel.channels].map(channel => channel.buffer);
-        self.postMessage({version,output},buffers);
-    } catch (error) { self.postMessage({version,error:error.message}); }
+        const output = renderSurround(source, room, settings);
+        const buffers = [
+            ...output.result.channels.map(channel => channel.buffer),
+            ...output.kernel.channels.map(channel => channel.buffer),
+            ...output.codes.map(channel => channel.buffer),
+        ];
+        self.postMessage({version, output}, buffers);
+    } catch (error) { self.postMessage({version, error:error.message}); }
 };

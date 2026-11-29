@@ -1,8 +1,14 @@
-import {fromAudioBuffer} from '../dsp/resample.js';
-import {audioContext} from './context.js';
+import {readWav, decodeWav} from '../dsp/wav-decode.js';
+import {validateSource, validateRoom, maxBytes} from '../dsp/source.js';
 
-export async function readSound(file) {
-    if (file.size > 16 * 1024 * 1024) throw new Error('Choose an audio file under 16 MiB.');
-    const buffer = await audioContext().decodeAudioData(await file.arrayBuffer());
-    return fromAudioBuffer(buffer);
+export async function readSource(file) {
+    if (file.size > maxBytes) throw new Error('Choose a source under 16 MiB.');
+    const decoded = decodeWav(await file.arrayBuffer());
+    return validateSource(decoded, file.size);
+}
+
+export async function readRoom(file) {
+    if (file.size > maxBytes) throw new Error('Choose a room response under 16 MiB.');
+    const decoded = decodeWav(await file.arrayBuffer());
+    return validateRoom(decoded, file.size);
 }
