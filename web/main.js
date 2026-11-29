@@ -5,6 +5,7 @@ import {readSettings} from './ui/settings.js';
 import {readSound} from './ui/import.js';
 import {play,stop} from './ui/player.js';
 import {download} from './ui/download.js';
+import {initProof} from './ui/proof.js';
 
 const $ = id => document.getElementById(id);
 const worker = new Worker('./ui/worker.js',{type:'module'});
@@ -59,4 +60,5 @@ $('dry-play').onclick=() => audition(session.source,'source');
 $('wet-play').onclick=() => audition(session.print.result,'mix');
 $('stop').onclick=() => { stop(); status('Playback stopped.'); };
 $('download').onclick=() => download(session.print.result);
+initProof({session, readSettings:() => readSettings($('controls')), status});
 render();

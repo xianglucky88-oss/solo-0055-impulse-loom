@@ -1,1 +1,1 @@
-{"name":"impulse-loom","private":true,"type":"module","scripts":{"start":"node server.mjs"},"engines":{"node":">=20"}}
+{"name":"impulse-loom","private":true,"type":"module","scripts":{"start":"node server.mjs","materials":"node scripts/make-materials.mjs","verify":"node scripts/verify-proof.mjs"},"engines":{"node":">=20"}}

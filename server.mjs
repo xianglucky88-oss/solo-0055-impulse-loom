@@ -4,7 +4,7 @@ import {resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('./web', import.meta.url));
-const types = {html:'text/html', js:'text/javascript', css:'text/css'};
+const types = {html:'text/html', js:'text/javascript', css:'text/css', json:'application/json', wav:'audio/wav'};
 const port = Number(process.env.PORT ?? 8055);
 createServer(async (req, res) => {
     try {

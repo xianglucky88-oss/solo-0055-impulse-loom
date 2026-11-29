@@ -1,0 +1,35 @@
+{
+  "source": "source.wav",
+  "rooms": [
+    {
+      "file": "room@0.wav",
+      "direction": 0
+    },
+    {
+      "file": "room@45.wav",
+      "direction": 45
+    },
+    {
+      "file": "room@135.wav",
+      "direction": 135
+    }
+  ],
+  "measurements": [
+    {
+      "file": "ear@-135.wav",
+      "angle": -135
+    },
+    {
+      "file": "ear@-45.wav",
+      "angle": -45
+    },
+    {
+      "file": "ear@45.wav",
+      "angle": 45
+    },
+    {
+      "file": "ear@135.wav",
+      "angle": 135
+    }
+  ]
+}
