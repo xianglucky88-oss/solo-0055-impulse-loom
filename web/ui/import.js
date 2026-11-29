@@ -1,8 +1,6 @@
-import {fromAudioBuffer} from '../dsp/resample.js';
-import {audioContext} from './context.js';
+import {inbound, maxBytes} from '../dsp/inbound.js';
 
 export async function readSound(file) {
-    if (file.size > 16 * 1024 * 1024) throw new Error('Choose an audio file under 16 MiB.');
-    const buffer = await audioContext().decodeAudioData(await file.arrayBuffer());
-    return fromAudioBuffer(buffer);
+    if (file.size > maxBytes) throw new Error('Choose an audio file under 16 MiB.');
+    return inbound(await file.arrayBuffer(), file.size);
 }

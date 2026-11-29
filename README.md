@@ -1,6 +1,6 @@
 # Impulse Loom · 卷积混响工作台
 
-把演奏片段和房间脉冲响应合成为可试听的混响成片，检查峰值与过载，再导出立体声或单声道 WAV。
+把演奏片段和房间脉冲响应合成为可试听的混响成片，检查峰值与过载，再分别试听和保存 48 kHz 母版与 24 kHz 展厅版 PCM16 WAV。
 
 ## 启动
 
@@ -12,12 +12,13 @@ npm start
 
 ## 操作
 
-打开工作台后可先试听内置木槌与房间。分别载入源和脉冲，设定修剪、尾部淡出、预延迟、干湿比例与增益。点击 Render mix，检查电平后试听或保存 WAV。
+打开工作台后可先试听内置木槌与房间。分别载入源和脉冲（44.1 或 48 kHz 单／双声道 PCM16 WAV，源与房间可异率），设定修剪、尾部淡出、预延迟、干湿比例与增益。点击 Render mix，同一次混响生成 48 kHz 母版与 24 kHz 展厅版：检查两版电平后分别试听或保存 WAV。
 
 ## 构建与检查
 
 ```sh
-node --check server.mjs && find web -name "*.js" -exec node --check {} \;
+node --check server.mjs && find web test -name "*.js" -o -name "*.mjs" | xargs -I{} node --check {}
+npm test
 ```
 
 主流程和领域约定见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。

@@ -5,6 +5,7 @@ import {readSettings} from './ui/settings.js';
 import {readSound} from './ui/import.js';
 import {play,stop} from './ui/player.js';
 import {download} from './ui/download.js';
+import {exportPcm, pcmLevel} from './dsp/export.js';
 
 const $ = id => document.getElementById(id);
 const worker = new Worker('./ui/worker.js',{type:'module'});
@@ -12,11 +13,16 @@ const status = text => { $('status').textContent = text; };
 function redraw() {
     waveform($('source'),session.source);
     waveform($('impulse'),session.print?.kernel ?? session.impulse);
-    const wet = $('wet');
-    if(session.print) waveform(wet,session.print.result);
-    else wet.getContext('2d').clearRect(0,0,wet.width,wet.height);
-    describeLevels($('levels'),session.print?.metrics ?? []);
-    $('wet-play').disabled = $('download').disabled = !session.print;
+    for (const key of ['master','hall']) {
+        const canvas = $(key);
+        if (session.print) waveform(canvas,session.print[key].mix);
+        else canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+    }
+    describeLevels($('levels'),session.print ? [
+        {label:'Master 48 kHz',metrics:session.print.metrics.master},
+        {label:'Hall 24 kHz',metrics:session.print.metrics.hall},
+    ] : []);
+    for (const key of ['master-play','hall-play','download-master','download-hall']) $(key).disabled = !session.print;
 }
 function render() {
     invalidate(); redraw();
@@ -29,9 +35,14 @@ function render() {
 worker.onmessage = ({data}) => {
     if(data.version!==session.version) return;
     if(data.error) { status(data.error); return; }
-    session.print = data.output;
+    const {master,hall,kernel,metrics} = data.output;
+    session.print = {
+        master:{mix:master, pcm:exportPcm(master)},
+        hall:{mix:hall, pcm:exportPcm(hall)},
+        kernel, metrics,
+    };
     redraw();
-    status(`Ready · ${(session.print.result.frames/session.print.result.sampleRate).toFixed(3)} s`);
+    status(`Ready · master ${(master.frames/master.sampleRate).toFixed(3)} s · hall ${(hall.frames/hall.sampleRate).toFixed(3)} s`);
 };
 worker.onerror = () => status('The render worker stopped unexpectedly. Reload to try again.');
 for(const key of ['source','impulse']) {
@@ -56,7 +67,9 @@ function audition(clip,label) {
     play(clip,() => status('Playback ended.')).catch(error => status(error.message));
 }
 $('dry-play').onclick=() => audition(session.source,'source');
-$('wet-play').onclick=() => audition(session.print.result,'mix');
+$('master-play').onclick=() => audition(pcmLevel(session.print.master.pcm),'master 48 kHz');
+$('hall-play').onclick=() => audition(pcmLevel(session.print.hall.pcm),'hall 24 kHz');
 $('stop').onclick=() => { stop(); status('Playback stopped.'); };
-$('download').onclick=() => download(session.print.result);
+$('download-master').onclick=() => download(session.print.master.pcm,'impulse-loom-master-48k.wav');
+$('download-hall').onclick=() => download(session.print.hall.pcm,'impulse-loom-hall-24k.wav');
 render();
