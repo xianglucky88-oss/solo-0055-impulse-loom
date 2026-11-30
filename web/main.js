@@ -5,6 +5,9 @@ import {readSettings} from './ui/settings.js';
 import {readSound} from './ui/import.js';
 import {play,stop} from './ui/player.js';
 import {download} from './ui/download.js';
+import {buildMechanism, decodeMechanism, mechanism} from './ui/mechanism-session.js';
+import {playHoldLoop, stopLoop} from './ui/hold-player.js';
+import {audioContext} from './ui/context.js';
 
 const $ = id => document.getElementById(id);
 const worker = new Worker('./ui/worker.js',{type:'module'});
@@ -57,6 +60,43 @@ function audition(clip,label) {
 }
 $('dry-play').onclick=() => audition(session.source,'source');
 $('wet-play').onclick=() => audition(session.print.result,'mix');
-$('stop').onclick=() => { stop(); status('Playback stopped.'); };
+$('stop').onclick=() => { stop(); stopLoop(); status('Playback stopped.'); };
 $('download').onclick=() => download(session.print.result);
+
+const mechanismStatus = text => { $('mechanism-status').textContent = text; };
+$('mechanism-build').onclick = () => {
+    try {
+        const built = buildMechanism();
+        const loop = built.print.loop;
+        $('mechanism-hold').disabled = $('mechanism-save').disabled = false;
+        mechanismStatus(`Loop ${loop.start}–${loop.end} (${(loop.start/built.print.result.sampleRate*1000).toFixed(0)}–${((loop.end+1)/built.print.result.sampleRate*1000).toFixed(0)} ms) · ${built.print.result.frames} frames`);
+    } catch(error) { mechanismStatus(error.message); }
+};
+$('mechanism-save').onclick = () => {
+    const url = URL.createObjectURL(new Blob([mechanism.bytes], {type:'audio/wav'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'hold-loop-mechanism.wav';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+};
+const holdButton = $('mechanism-hold');
+const releaseHold = () => {
+    if (!mechanism.holder) return;
+    mechanism.holder.release();
+    mechanism.holder = undefined;
+    holdButton.textContent = 'Hold to loop';
+    mechanismStatus('Released: finishing the current loop, then tail to end.');
+};
+holdButton.addEventListener('pointerdown', async event => {
+    event.preventDefault();
+    stop();
+    const clip = await decodeMechanism(audioContext());
+    mechanism.holder = playHoldLoop(clip, mechanism.print.loop, () => mechanismStatus('Playback ended.'));
+    holdButton.textContent = 'Release to finish';
+    mechanismStatus('Held: looping the marked cycle.');
+});
+holdButton.addEventListener('pointerup', releaseHold);
+holdButton.addEventListener('pointercancel', releaseHold);
+holdButton.addEventListener('pointerleave', releaseHold);
 render();
