@@ -6,5 +6,5 @@ export function removeDC(impulse) {
         for (const x of input) total += x;
         const mean = total / input.length;
         return input.map(x => x - mean);
-    }), impulse.sampleRate);
+    }), impulse.sampleRate, impulse.zero ?? 0);
 }

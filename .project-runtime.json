@@ -7,5 +7,5 @@
   ],
   "build_command": "node --check server.mjs && find web -name \"*.js\" -exec node --check {} \\;",
   "run_command": "npm start",
-  "testing": "deferred"
+  "testing": "node test/run.js"
 }

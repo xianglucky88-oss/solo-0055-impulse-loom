@@ -4,12 +4,12 @@
     {
       "id": "dsp",
       "path": "web/dsp",
-      "responsibility": "音频输入标准化、脉冲、卷积、混合、电平及 PCM 输出"
+      "responsibility": "音频输入标准化、脉冲处理、卷积、混合、电平、PCM 输出与房间包编解码"
     },
     {
       "id": "screen",
       "path": "web/ui",
-      "responsibility": "采集设置、消息工作线程、波形、试听和下载"
+      "responsibility": "采集设置、消息工作线程、波形、试听、下载和出包 / 重载交互"
     },
     {
       "id": "entry",
@@ -36,6 +36,30 @@
       "entry": "检查并保存成片",
       "success": "双声道帧数与 RIFF 数据长度对应",
       "failure": "过载样本能从电平读数发现",
+      "module_ids": [
+        "dsp",
+        "screen",
+        "entry"
+      ]
+    },
+    {
+      "id": "pack",
+      "name": "打包并重载房间",
+      "entry": "打包并重载房间",
+      "success": "显示实际总字节数与可保证误差上界",
+      "failure": "容量或误差超预算时停止出包",
+      "module_ids": [
+        "dsp",
+        "screen",
+        "entry"
+      ]
+    },
+    {
+      "id": "reopen",
+      "name": "只凭包试听新干声",
+      "entry": "只凭包试听新干声",
+      "success": "保留响应采样率、左右顺序、零点与逻辑全长",
+      "failure": "包缺失或损坏返回错误",
       "module_ids": [
         "dsp",
         "screen",
