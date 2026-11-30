@@ -17,7 +17,15 @@ npm start
 ## 构建与检查
 
 ```sh
-node --check server.mjs && find web -name "*.js" -exec node --check {} \;
+npm test
+```
+
+`proof/unit-test.mjs` 验证流式卷积与离线卷积逐码一致、混响节点分块无关、重采样块边界无关；`proof/engine-test.mjs` 验证旧声切断零泄漏、监听延迟上限、零帧捕获与完整尾声 WAV；`proof/proof-runner.mjs` 用一个 44.1 kHz 模拟设备端到端校样录音引擎：干录区间、起录锁定、换房、T+4800 另存、T+28800 停录、旧声切断、完整尾声、干 WAV 逐码还原、重导零码差、监听与两份混响逐帧对齐、监听延迟 ≤2400、孤立反射 ≥256 码，以及设备拒绝/取消/零帧保留上一份可用源。
+
+语法检查：
+
+```sh
+node --check server.mjs && find web proof -name "*.js" -exec node --check {} \;
 ```
 
 主流程和领域约定见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。
