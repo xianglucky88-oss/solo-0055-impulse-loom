@@ -4,12 +4,12 @@
     {
       "id": "dsp",
       "path": "web/dsp",
-      "responsibility": "音频输入标准化、脉冲、卷积、混合、电平及 PCM 输出"
+      "responsibility": "音频输入标准化、脉冲、卷积、混合、电平、修峰、量化及 PCM16/浮点 WAV 读写"
     },
     {
       "id": "screen",
       "path": "web/ui",
-      "responsibility": "采集设置、消息工作线程、波形、试听和下载"
+      "responsibility": "采集设置、消息工作线程、波形、试听、修峰成片与交接下载"
     },
     {
       "id": "entry",
@@ -36,6 +36,18 @@
       "entry": "检查并保存成片",
       "success": "双声道帧数与 RIFF 数据长度对应",
       "failure": "过载样本能从电平读数发现",
+      "module_ids": [
+        "dsp",
+        "screen",
+        "entry"
+      ]
+    },
+    {
+      "id": "handoff",
+      "name": "交接与修峰",
+      "entry": "保存或重开 32 位浮点 WAV 并圈选修峰区",
+      "success": "重开逐样本一致；圈内在峰值上限以内，圈外等同直接量化母带；试听与保存同一份 PCM16",
+      "failure": "圈太窄无法压住峰值时说明原因并保留上一份可听成片",
       "module_ids": [
         "dsp",
         "screen",

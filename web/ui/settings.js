@@ -9,3 +9,24 @@ export function readSettings(form) {
     }
     return settings;
 }
+
+// Peak-repair settings from the second form. The ceiling is a fraction of full
+// scale; minimum gain and the per-frame change limit are plain multipliers.
+export function readFixSettings(form) {
+    const fields = new FormData(form);
+    const number = name => {
+        const raw = fields.get(name);
+        const value = Number(raw);
+        if (raw === null || raw === '' || !Number.isFinite(value)) throw new Error(`Check ${name}.`);
+        return value;
+    };
+    const regions = String(fields.get('regions') ?? '').trim();
+    if (!regions) throw new Error('Circle at least one peak region (start-end frame pairs).');
+    const ceiling = number('ceiling');
+    if (ceiling <= 0 || ceiling > 1) throw new Error('Peak ceiling must be greater than 0 and at most 1 (fraction of full scale).');
+    const minGain = number('minGain');
+    if (minGain <= 0 || minGain > 1) throw new Error('Minimum gain must be greater than 0 and at most 1.');
+    const maxStep = number('maxStep');
+    if (maxStep <= 0 || maxStep > 1) throw new Error('Max gain change per frame must be greater than 0 and at most 1.');
+    return {regions, ceiling, minGain, maxStep};
+}

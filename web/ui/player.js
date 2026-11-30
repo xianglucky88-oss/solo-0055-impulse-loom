@@ -12,7 +12,7 @@ export async function play(clip, ended) {
     const context = audioContext();
     await context.resume();
     if (id !== generation) return;
-    const buffer = context.createBuffer(clip.channels.length, clip.frames, clip.sampleRate);
+    const buffer = context.createBuffer(clip.channels.length, clip.frames ?? clip.channels[0].length, clip.sampleRate);
     clip.channels.forEach((channel,index) => buffer.copyToChannel(channel,index));
     const node = context.createBufferSource();
     node.buffer = buffer;
