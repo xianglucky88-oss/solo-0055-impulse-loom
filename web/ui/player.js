@@ -6,18 +6,19 @@ export function stop() {
     generation++;
     if (active) { active.stop(); active = undefined; }
 }
-export async function play(clip, ended) {
+// Play a clip from an optional frame offset to an optional frame count.
+export function play(clip, ended, {fromFrame = 0, frames = clip.frames} = {}) {
     stop();
-    const id = generation;
+    const start = Math.max(0, Math.min(clip.frames, fromFrame));
+    const length = Math.max(1, Math.min(clip.frames - start, frames));
     const context = audioContext();
-    await context.resume();
-    if (id !== generation) return;
-    const buffer = context.createBuffer(clip.channels.length, clip.frames, clip.sampleRate);
-    clip.channels.forEach((channel,index) => buffer.copyToChannel(channel,index));
+    const id = generation;
+    const buffer = context.createBuffer(clip.channels.length, length, clip.sampleRate);
+    clip.channels.forEach((channel,index) => buffer.copyToChannel(channel.subarray(start,start+length),index));
     const node = context.createBufferSource();
     node.buffer = buffer;
     node.connect(context.destination);
     node.onended = () => { node.disconnect(); if(active === node) { active = undefined; ended(); } };
     active = node;
-    node.start();
+    context.resume().then(() => { if (id === generation) node.start(); });
 }
