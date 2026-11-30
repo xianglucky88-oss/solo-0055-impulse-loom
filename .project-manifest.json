@@ -4,12 +4,12 @@
     {
       "id": "dsp",
       "path": "web/dsp",
-      "responsibility": "音频输入标准化、脉冲、卷积、混合、电平及 PCM 输出"
+      "responsibility": "音频输入标准化、脉冲、卷积、混合、电平、PCM 输出，以及等 RMS 匹配、循环校听与区间确认"
     },
     {
       "id": "screen",
       "path": "web/ui",
-      "responsibility": "采集设置、消息工作线程、波形、试听和下载"
+      "responsibility": "采集设置、消息工作线程、波形、试听、循环播放和下载"
     },
     {
       "id": "entry",
@@ -24,6 +24,18 @@
       "entry": "裁剪脉冲并混响",
       "success": "混合样本与参考卷积一致",
       "failure": "空裁剪返回错误",
+      "module_ids": [
+        "dsp",
+        "screen",
+        "entry"
+      ]
+    },
+    {
+      "id": "audition",
+      "name": "循环校听并确认匹配区间",
+      "entry": "循环校听并确认匹配区间",
+      "success": "两侧 RMS 相等，切侧 480 帧落定，峰值与跳变满足上界",
+      "failure": "单侧全静音提示无法匹配，按手动电平交付",
       "module_ids": [
         "dsp",
         "screen",

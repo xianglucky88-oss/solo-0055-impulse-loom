@@ -6,6 +6,7 @@
     ".mjs"
   ],
   "build_command": "node --check server.mjs && find web -name \"*.js\" -exec node --check {} \\;",
+  "test_command": "node --test test/*.test.mjs",
   "run_command": "npm start",
-  "testing": "deferred"
+  "testing": "node --test test/*.test.mjs"
 }
