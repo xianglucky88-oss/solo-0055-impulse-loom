@@ -17,7 +17,11 @@ npm start
 ## 构建与检查
 
 ```sh
-node --check server.mjs && find web -name "*.js" -exec node --check {} \;
+npm run check
+npm test
+npm run demo
 ```
+
+`npm test` 运行 `test/` 下的 Node 内置测试，含房间排练的独立参考卷积校样；`npm run demo` 在 `out/` 产出原安排与编辑后两份 24 kHz 单声道 PCM16 WAV（可用 `node scripts/rehearsal-demo.mjs <目录>` 指定输出位置）。
 
 主流程和领域约定见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。
